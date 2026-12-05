@@ -17,6 +17,45 @@ Período analisado: **jan/2017 a ago/2018**, com 96.203 pedidos entregues, R$ 15
 - **Há receita em risco.** Clientes de alto valor sem comprar há 269 dias ou mais (392 em média) são 14,7% da base e responderam por 27,4% da receita. São o público natural de uma campanha de reativação.
 - **A receita se concentra em poucos vendedores.** Os 20% maiores vendedores (589) fazem 82,2% da receita, e só os 30 maiores fazem 25,9%.
 
+## Recomendações
+
+As conclusões viram duas ações, cada uma com o impacto estimado por uma consulta própria.
+
+### 1. Atacar o atraso onde há volume, começando pelo RJ
+[`10_impacto_atraso.sql`](sql/analises/10_impacto_atraso.sql)
+
+Se os 16 estados com atraso acima da média nacional (6,8%) chegassem a essa média, cerca de **1.400 pedidos deixariam de atrasar** e **660 avaliações nota 1 seriam evitadas** no período.
+
+| Estado | Pedidos | Atrasados hoje | Atrasos evitados | Notas 1 evitadas |
+|---|---:|---:|---:|---:|
+| RJ | 12.310 | 1.495 | 659 | 311 |
+| BA | 3.253 | 396 | 175 | 83 |
+| CE | 1.273 | 176 | 90 | 42 |
+| ES | 1.992 | 214 | 79 | 37 |
+| MA | 713 | 125 | 77 | 36 |
+| Outros 11 estados | 9.270 | 950 | 320 | 151 |
+| **Total** | **28.811** | **3.356** | **1.400** | **660** |
+
+O ranking muda quando se olha volume em vez de taxa. Alagoas tem o pior percentual de atraso (21,5%), mas só 58 atrasos evitáveis. **O RJ sozinho responde por 47% do ganho**: tem uma taxa de 12,1% sobre o segundo maior volume de pedidos do país. É por ele que um projeto de logística deveria começar.
+
+O efeito na nota média do país é pequeno (+0,03), porque 93% dos pedidos já chegam no prazo. O ganho está em reduzir as notas 1, que se concentram nos pedidos atrasados.
+
+Premissa: um pedido que deixa de atrasar passa a ter a mesma chance de nota 1 de um pedido entregue no prazo (6,6%, contra 53,8% nos atrasados).
+
+### 2. Campanhas para os clientes de alto valor
+[`11_impacto_reativacao.sql`](sql/analises/11_impacto_reativacao.sql)
+
+Com 3% de recompra, cada cliente de alto valor que volta faz diferença. A consulta simula duas campanhas: segunda compra para os *novos de alto valor* e reativação para os de *alto valor em risco*.
+
+| Segmento | Clientes | Ticket médio | Se 3% voltarem | Se 5% voltarem | Se 10% voltarem |
+|---|---:|---:|---:|---:|---:|
+| Novos de alto valor | 14.410 | R$ 301,97 | R$ 130,5 mil | R$ 217,6 mil | R$ 435,1 mil |
+| Alto valor em risco | 13.699 | R$ 307,46 | R$ 126,4 mil | R$ 210,6 mil | R$ 421,2 mil |
+
+No cenário mais conservador (3%, igual à taxa de recompra atual), cada campanha traria cerca de R$ 130 mil, o equivalente a 16% a 17% de um mês médio de receita. É receita bruta: o custo da campanha, como cupons e mídia, sai desse valor.
+
+Premissa: cada cliente que volta faz um pedido com o ticket médio do próprio segmento.
+
 ## Perguntas e resultados
 
 Cada pergunta tem uma consulta em [`sql/analises/`](sql/analises/) e o resultado completo em CSV em [`resultados/`](resultados/).
@@ -67,7 +106,7 @@ Dos 93.096 clientes, 2.789 (3,0%) compraram mais de uma vez. Para quem volta, a 
 
 ![Segmentos RFM](resultados/graficos/07_rfm.png)
 
-Como 97% dos clientes compram uma vez só, a frequência não dá para dividir em 5 grupos. Ela entra como "comprou mais de uma vez ou não", e a recência e o valor definem o resto. Dois segmentos valem atenção: *novos de alto valor* (15,5% dos clientes, 28,3% da receita), para converter na segunda compra, e *alto valor em risco* (14,7%, 27,4%), para reativar.
+Como 97% dos clientes compram uma vez só, a frequência não dá para dividir em 5 grupos. Ela entra como "comprou mais de uma vez ou não", e a recência e o valor definem o resto. Dois segmentos valem atenção: *novos de alto valor* (15,5% dos clientes, 28,3% da receita), para converter na segunda compra, e *alto valor em risco* (14,7%, 27,4%), para reativar. O impacto de campanhas para cada um está em [Recomendações](#2-campanhas-para-os-clientes-de-alto-valor).
 
 As notas usam `CUME_DIST` em vez de `NTILE`: muitos clientes têm a mesma recência, e o `NTILE` divide esses empates ao acaso, então o resultado mudava a cada execução. Com `CUME_DIST`, clientes empatados recebem a mesma nota.
 
@@ -103,6 +142,15 @@ Antes das análises, [`sql/modelo.sql`](sql/modelo.sql) cria uma camada de views
 - **Receita:** produtos + frete dos pedidos entregues. Na análise por categoria e por vendedor, só o preço dos produtos, porque o frete não pertence a eles.
 - **Categorias:** 610 produtos não têm categoria e aparecem como `sem_categoria`.
 
+## Qualidade dos dados
+
+Os testes em [`tests/`](tests/) conferem as premissas de que as análises dependem. São 17 testes, rodados com pytest:
+
+- **Modelo:** nenhuma view tem chave duplicada, os joins não perdem nem duplicam linhas, os filtros de período e status valem para todos os pedidos e a receita agregada por pedido bate com a soma direta dos itens.
+- **Análises:** as participações somam 100%, as faixas de atraso cobrem todos os pedidos avaliados, a retenção fica entre 0% e 100%, a curva de Pareto é crescente e a segmentação RFM dá o mesmo resultado em toda execução.
+
+Se um teste falhar, os números do README deixam de ser confiáveis. O teste de reprodutibilidade da RFM existe porque uma versão anterior, com `NTILE`, mudava a cada execução.
+
 ## Técnicas de SQL usadas
 
 | Técnica | Onde |
@@ -116,6 +164,8 @@ Antes das análises, [`sql/modelo.sql`](sql/modelo.sql) cria uma camada de views
 | `CUME_DIST` para notas por quintil (empates recebem a mesma nota) | 07 |
 | `COUNT(DISTINCT)` contra duplicação em relações 1:N | 02, 08 |
 | `JOIN` com tabela de faixas via `VALUES` | 09 |
+| Simulação de cenários com `CROSS JOIN` em `VALUES` | 11 |
+| `GROUP BY ROLLUP` para linha de total | 10 |
 
 ## Como rodar
 
@@ -135,22 +185,30 @@ Baixe o dataset no [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ec
 python main.py
 ```
 
-O script cria o banco `data/olist.duckdb`, executa as consultas e salva as tabelas e os gráficos em `resultados/`. Para explorar por conta própria, abra o banco com o DuckDB e consulte as views (`pedidos_entregues`, `valor_pedidos`, `itens`, `avaliacoes`).
+O script cria o banco `data/olist.duckdb`, executa as consultas e salva as tabelas e os gráficos em `resultados/`. Para explorar por conta própria, abra o banco com o DuckDB e consulte as views (`pedidos_entregues`, `valor_pedidos`, `itens`, `avaliacoes`, `segmentos_rfm`).
+
+Para rodar os testes de qualidade:
+
+```bash
+pytest
+```
 
 ## Estrutura
 
 ```
 sql/
   modelo.sql          views de limpeza usadas por todas as análises
-  analises/           uma consulta por pergunta de negócio
+  analises/           uma consulta por pergunta de negócio e por recomendação
 src/
   config.py           caminhos e lista de tabelas
   database.py         carrega os CSVs no DuckDB e aplica o modelo
   analyses.py         executa as consultas e salva os CSVs
   charts.py           gera os gráficos
+tests/                testes de qualidade dos dados e dos resultados (pytest)
 resultados/           resultados em CSV e gráficos em PNG
 data/                 instruções para baixar os dados (os CSVs não vão para o Git)
 main.py               roda tudo
+pyproject.toml        configuração do pytest
 ```
 
 ## Limitações
@@ -158,6 +216,7 @@ main.py               roda tudo
 - A base cobre só os pedidos feitos na Olist entre 2016 e 2018, e não necessariamente reflete o e-commerce brasileiro como um todo.
 - Não há dados de custo, então a análise fala de receita, não de lucro.
 - Os segmentos RFM usam regras definidas para esta base, em que a frequência quase não varia. Não é um modelo validado.
+- Os cenários das recomendações são estimativas simples, com premissas explícitas. Servem para comparar o tamanho das oportunidades, não para prever o resultado de uma campanha.
 
 ---
 

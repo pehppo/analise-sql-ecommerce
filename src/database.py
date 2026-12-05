@@ -1,5 +1,7 @@
 """Cria o banco DuckDB a partir dos CSVs do Olist e aplica a camada de modelo."""
 
+from pathlib import Path
+
 import duckdb
 
 from src.config import CAMINHO_BANCO, PASTA_DADOS, PASTA_SQL, TABELAS
@@ -17,10 +19,13 @@ def verificar_arquivos() -> None:
         )
 
 
-def criar_banco() -> duckdb.DuckDBPyConnection:
-    """Carrega cada CSV numa tabela e cria as views de sql/modelo.sql."""
+def criar_banco(caminho_banco: Path | str = CAMINHO_BANCO) -> duckdb.DuckDBPyConnection:
+    """Carrega cada CSV numa tabela e cria as views de sql/modelo.sql.
+
+    Use caminho_banco=":memory:" para um banco temporário (os testes fazem isso).
+    """
     verificar_arquivos()
-    conexao = duckdb.connect(str(CAMINHO_BANCO))
+    conexao = duckdb.connect(str(caminho_banco))
 
     for tabela, arquivo in TABELAS.items():
         caminho = (PASTA_DADOS / arquivo).as_posix()
