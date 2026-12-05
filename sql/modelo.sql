@@ -70,5 +70,5 @@ SELECT order_id, review_score AS nota
 FROM order_reviews
 QUALIFY row_number() OVER (
     PARTITION BY order_id
-    ORDER BY review_answer_timestamp DESC, review_creation_date DESC
+    ORDER BY review_answer_timestamp DESC, review_creation_date DESC, review_id
 ) = 1;

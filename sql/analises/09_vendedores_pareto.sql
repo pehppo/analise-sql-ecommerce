@@ -9,7 +9,7 @@ acumulado AS (
     SELECT
         seller_id,
         receita,
-        ROW_NUMBER() OVER (ORDER BY receita DESC)                     AS posicao,
+        ROW_NUMBER() OVER (ORDER BY receita DESC, seller_id)                     AS posicao,
         COUNT(*) OVER ()                                              AS total_vendedores,
         SUM(receita) OVER (ORDER BY receita DESC, seller_id)
             / SUM(receita) OVER ()                                    AS receita_acumulada

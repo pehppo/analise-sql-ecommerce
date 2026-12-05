@@ -18,9 +18,11 @@ por_cliente AS (
 notas AS (
     SELECT
         *,
-        -- NTILE divide os clientes em 5 grupos do mesmo tamanho; 5 = melhor
-        NTILE(5) OVER (ORDER BY recencia_dias DESC) AS nota_r,
-        NTILE(5) OVER (ORDER BY valor)              AS nota_v
+        -- Notas de 1 a 5 por quintil; 5 = melhor. CUME_DIST dá a fração de clientes
+        -- até aquele valor, então clientes empatados recebem a mesma nota.
+        -- (Com NTILE, empates seriam divididos ao acaso e o resultado mudaria a cada execução.)
+        CAST(CEIL(5 * CUME_DIST() OVER (ORDER BY recencia_dias DESC)) AS INTEGER) AS nota_r,
+        CAST(CEIL(5 * CUME_DIST() OVER (ORDER BY valor)) AS INTEGER)              AS nota_v
     FROM por_cliente
 ),
 segmentos AS (

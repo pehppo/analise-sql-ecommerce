@@ -14,7 +14,7 @@ Período analisado: **jan/2017 a ago/2018**, com 96.203 pedidos entregues, R$ 15
 - **O atraso derruba a avaliação.** Pedidos no prazo recebem nota média de 4,29. Com 4 a 7 dias de atraso, a média cai para 2,10, e 58,6% dos clientes dão nota 1.
 - **O prazo prometido é folgado.** A Olist promete em média 24,3 dias e entrega em 12,5, então só 6,8% dos pedidos atrasam. No Nordeste, porém, o atraso chega a 21,5% (AL) e 17,5% (MA), contra 4,5% em SP.
 - **Quase ninguém volta a comprar.** Só 3,0% dos clientes fizeram mais de um pedido, e a retenção mensal de cada coorte fica abaixo de 1%. Isso é crescimento à base de aquisição, não de fidelização.
-- **Há receita em risco.** Clientes de alto valor sem comprar há 268 dias ou mais (391 em média) são 14,8% da base e responderam por 27,5% da receita. São o público natural de uma campanha de reativação.
+- **Há receita em risco.** Clientes de alto valor sem comprar há 269 dias ou mais (392 em média) são 14,7% da base e responderam por 27,4% da receita. São o público natural de uma campanha de reativação.
 - **A receita se concentra em poucos vendedores.** Os 20% maiores vendedores (589) fazem 82,2% da receita, e só os 30 maiores fazem 25,9%.
 
 ## Perguntas e resultados
@@ -63,11 +63,13 @@ O estrago acontece na primeira semana de atraso. Depois disso a nota já está n
 Dos 93.096 clientes, 2.789 (3,0%) compraram mais de uma vez. Para quem volta, a mediana é de 29 dias até a segunda compra. Na análise de coorte, a fatia de clientes que volta a comprar em cada um dos 6 meses seguintes fica entre 0,1% e 0,7%, sem nenhuma coorte se destacando.
 
 ### 6. Como segmentar os clientes?
-[`07_rfm.sql`](sql/analises/07_rfm.sql): segmentação RFM com `NTILE(5)` para recência e valor.
+[`07_rfm.sql`](sql/analises/07_rfm.sql): segmentação RFM com notas de 1 a 5 por quintil (`CUME_DIST`) para recência e valor.
 
 ![Segmentos RFM](resultados/graficos/07_rfm.png)
 
-Como 97% dos clientes compram uma vez só, a frequência não dá para dividir em 5 grupos. Ela entra como "comprou mais de uma vez ou não", e a recência e o valor definem o resto. Dois segmentos valem atenção: *novos de alto valor* (15,5% dos clientes, 28,3% da receita), para converter na segunda compra, e *alto valor em risco* (14,8%, 27,5%), para reativar.
+Como 97% dos clientes compram uma vez só, a frequência não dá para dividir em 5 grupos. Ela entra como "comprou mais de uma vez ou não", e a recência e o valor definem o resto. Dois segmentos valem atenção: *novos de alto valor* (15,5% dos clientes, 28,3% da receita), para converter na segunda compra, e *alto valor em risco* (14,7%, 27,4%), para reativar.
+
+As notas usam `CUME_DIST` em vez de `NTILE`: muitos clientes têm a mesma recência, e o `NTILE` divide esses empates ao acaso, então o resultado mudava a cada execução. Com `CUME_DIST`, clientes empatados recebem a mesma nota.
 
 ### 7. Como os clientes pagam?
 [`08_pagamentos.sql`](sql/analises/08_pagamentos.sql)
@@ -111,7 +113,7 @@ Antes das análises, [`sql/modelo.sql`](sql/modelo.sql) cria uma camada de views
 | Agregação condicional com `FILTER` e `AVG` sobre booleanos | 03, 04, 05 |
 | `ROW_NUMBER` e `QUALIFY` para deduplicar | 05, modelo |
 | Análise de coorte com `date_diff` | 06 |
-| `NTILE` para segmentação RFM | 07 |
+| `CUME_DIST` para notas por quintil (empates recebem a mesma nota) | 07 |
 | `COUNT(DISTINCT)` contra duplicação em relações 1:N | 02, 08 |
 | `JOIN` com tabela de faixas via `VALUES` | 09 |
 
@@ -159,4 +161,4 @@ main.py               roda tudo
 
 ---
 
-Feito por **Pedro Stevanato** · [LinkedIn](https://www.linkedin.com/in/pehstevanato/) · pehstevanato@gmail.com
+Feito por **Pedro Stevanato** · [LinkedIn](https://www.linkedin.com/in/pehstevanato/) · pehstevanato@gmail.com · Código sob licença [MIT](LICENSE); os dados seguem a licença do dataset no Kaggle.
