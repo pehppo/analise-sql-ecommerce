@@ -1,0 +1,7 @@
+segmento,clientes,clientes_pct,receita,receita_pct,recencia_media_dias,valor_medio
+1. Fiéis ativos,1194,1.3,385615.87,2.5,89.0,322.96
+2. Fiéis sumidos,1595,1.7,474917.32,3.1,318.0,297.75
+3. Novos de alto valor,14373,15.4,4342985.34,28.3,92.0,302.16
+4. Novos,21671,23.3,1579384.61,10.3,90.0,72.88
+5. Alto valor em risco,13741,14.8,4221662.47,27.5,391.0,307.23
+6. Inativos,40522,43.5,4367175.48,28.4,316.0,107.77

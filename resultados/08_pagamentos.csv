@@ -1,0 +1,5 @@
+meio_pagamento,pedidos,pedidos_pct,valor_pago,valor_medio,parcelas_media,parcelados_pct
+credit_card,74088,77.0,12062075.91,162.19,3.5,66.8
+boleto,19140,19.9,2762300.8,144.32,1.0,0.0
+voucher,3670,3.8,342294.66,62.54,1.0,0.0
+debit_card,1482,1.5,207825.15,140.14,1.0,0.0
